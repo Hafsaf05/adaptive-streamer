@@ -1,0 +1,6 @@
+FROM python:3.11-slim
+WORKDIR /app
+COPY pyproject.toml ./
+COPY adaptive_streamer ./adaptive_streamer
+RUN pip install --no-cache-dir -e .
+CMD ["streamlit", "run", "adaptive_streamer/dashboard/app.py", "--server.address", "0.0.0.0", "--server.port", "8501"]

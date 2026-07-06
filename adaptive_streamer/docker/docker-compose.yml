@@ -1,0 +1,46 @@
+services:
+  zookeeper:
+    image: bitnami/zookeeper:latest
+    environment:
+      ALLOW_ANONYMOUS_LOGIN: "yes"
+  kafka:
+    image: bitnami/kafka:latest
+    environment:
+      KAFKA_CFG_ZOOKEEPER_CONNECT: zookeeper:2181
+      ALLOW_PLAINTEXT_LISTENER: "yes"
+      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092
+      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+    depends_on:
+      - zookeeper
+  adaptive-streamer-api:
+    build:
+      context: ..
+      dockerfile: adaptive_streamer/docker/Dockerfile
+    ports:
+      - "8000:8000"
+    depends_on:
+      - kafka
+  streamlit-dashboard:
+    build:
+      context: ..
+      dockerfile: adaptive_streamer/docker/Dockerfile.streamlit
+    ports:
+      - "8501:8501"
+    depends_on:
+      - adaptive-streamer-api
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_DB: adaptive_streamer
+    ports:
+      - "5432:5432"
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.14.1
+    ports:
+      - "5000:5000"

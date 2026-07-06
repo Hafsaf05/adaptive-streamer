@@ -1,0 +1,16 @@
+[project]
+name = "adaptive-streamer"
+version = "0.1.0"
+description = "Production-grade streaming anomaly detection platform"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy",
+  "pandas",
+  "torch",
+  "fastapi",
+  "streamlit",
+  "pytest"
+]
+
+[tool.pytest.ini_options]
+testpaths = ["adaptive_streamer/tests"]
